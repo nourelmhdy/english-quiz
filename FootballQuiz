@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kick-Off English Quiz</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Football_pitch.svg/1920px-Football_pitch.svg.png');
+      background-size: cover;
+      background-position: center;
+      text-align: center;
+      padding: 20px;
+      color: white;
+    }
+    h1 {
+      font-size: 2.5em;
+      color: #fff;
+      text-shadow: 2px 2px #000;
+    }
+    .question {
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 12px;
+      margin: 20px auto;
+      padding: 20px;
+      max-width: 600px;
+      box-shadow: 0 0 20px #000;
+    }
+    .question img {
+      max-width: 200px;
+      margin: 10px auto;
+      display: block;
+    }
+    .options button {
+      display: block;
+      width: 90%;
+      padding: 10px;
+      margin: 10px auto;
+      border: none;
+      background: #4caf50;
+      color: white;
+      font-size: 1em;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .options button:hover {
+      background: #388e3c;
+      transform: scale(1.05);
+    }
+    #score {
+      font-size: 2em;
+      color: yellow;
+      margin-top: 20px;
+      text-shadow: 2px 2px #000;
+      font-weight: bold;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 10px;
+      border-radius: 12px;
+      animation: fadeIn 0.5s ease;
+    }
+    .goal-animation {
+      font-size: 3em;
+      animation: pop 0.5s ease;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    #report {
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      margin: 30px auto;
+      padding: 20px;
+      max-width: 600px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #000;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚽ Kick-Off English Quiz</h1>
+  <audio autoplay loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c4c2ba3d2f.mp3?filename=stadium-crowd-cheering-10065.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="whistle-sound">
+    <source src="https://cdn.pixabay.com/download/audio/2021/09/04/audio_96f2cfa5a8.mp3?filename=referee-whistle-2-163102.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="quiz"></div>
+  <div id="score">🏁 Score: 0 Goals</div>
+  <div id="report"></div>
+
+  <script>
+    const quizData = [
+      { question: "Who says: 'Hi, I'm Henry'?", options: ["Lisa", "Henry"], answer: "Henry" },
+      { question: "Hi, I’m ___.", options: ["Lisa", "Canada", "Goodbye"], answer: "Lisa" },
+      { question: "Which country's flag is this?", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Flag_of_Oman.svg/320px-Flag_of_Oman.svg.png", options: ["Oman", "Brazil", "Japan"], answer: "Oman" },
+      { question: "She ___ from Canada.", options: ["is", "are", "am"], answer: "is" },
+      { question: "Which word has the /h/ sound?", options: ["Henry", "egg", "it"], answer: "Henry" },
+      { question: "What comes next: one, two, three, __?", options: ["four", "five", "six"], answer: "four" },
+      { question: "Read this: ‘I’m from Oman.’ What’s the verb?", options: ["am", "from", "Oman"], answer: "am" },
+      { question: "Is this correct? ‘He are from Spain.’", options: ["No, it should be 'He is.'", "Yes, it's correct."], answer: "No, it should be 'He is.'" },
+      { question: "Where is she from?", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Flag_of_Canada.svg/320px-Flag_of_Canada.svg.png", options: ["Canada", "Mexico", "Japan"], answer: "Canada" },
+      { question: "You ___ in room 5.", options: ["are", "is", "am"], answer: "are" },
+      { question: "What day comes after Tuesday?", options: ["Wednesday", "Friday", "Sunday"], answer: "Wednesday" },
+      { question: "BONUS: Say aloud: ‘It’s six in Mexico!’", options: ["I said it!"], answer: "I said it!", bonus: true },
+      { question: "What is the nationality of someone from Saudi Arabia?", options: ["Saudi", "Arabian", "Saudian"], answer: "Saudi" },
+      { question: "What is the nationality of someone from Japan?", options: ["Japanese", "Japanian", "Japoni"], answer: "Japanese" },
+      { question: "Which one is a country?", options: ["Brazil", "Brazilian", "English"], answer: "Brazil" },
+      { question: "Which one is a nationality?", options: ["Portugal", "Portuguese", "Mexican"], answer: "Portuguese" },
+      { question: "Which one is NOT a day of the week?", options: ["Monday", "Funday", "Saturday"], answer: "Funday" },
+      { question: "What day comes after Friday?", options: ["Saturday", "Sunday", "Thursday"], answer: "Saturday" },
+      { question: "Choose the correct sentence:", options: ["I am a student.", "I are a student.", "I is a student."], answer: "I am a student." },
+      { question: "Choose the correct form: He ___ my friend.", options: ["is", "are", "am"], answer: "is" },
+      { question: "Faris and I ___ playing football.", options: ["are", "is", "am"], answer: "are" },
+      { question: "Faris and Mohamed ___ friends.", options: ["are", "is", "am"], answer: "are" },
+      { question: "Are you Egyptian?", options: ["Yes, I am.", "Yes, I'm not.", "No, he is."], answer: "Yes, I am." },
+      { question: "Is he your friend?", options: ["Yes, he is.", "Yes, she is.", "No, I am."], answer: "Yes, he is." }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function loadQuestion() {
+      const quizContainer = document.getElementById("quiz");
+      quizContainer.innerHTML = "";
+      if (currentQuestion < quizData.length) {
+        const q = quizData[currentQuestion];
+        const questionDiv = document.createElement("div");
+        questionDiv.className = "question";
+
+        const qTitle = document.createElement("h2");
+        qTitle.textContent = q.question;
+        questionDiv.appendChild(qTitle);
+
+        if (q.image) {
+          const img = document.createElement("img");
+          img.src = q.image;
+          img.alt = "Image question";
+          questionDiv.appendChild(img);
+        }
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        q.options.forEach(option => {
+          const btn = document.createElement("button");
+          btn.textContent = option;
+          btn.onclick = () => {
+            if (option === q.answer) {
+              score += q.bonus ? 2 : 1;
+              showGoal();
+              updateScore();
+            }
+            currentQuestion++;
+            setTimeout(loadQuestion, 600);
+          };
+          optionsDiv.appendChild(btn);
+        });
+
+        questionDiv.appendChild(optionsDiv);
+        quizContainer.appendChild(questionDiv);
+      } else {
+        showFinalScore();
+      }
+    }
+
+    function showGoal() {
+      const scoreDiv = document.getElementById("score");
+      scoreDiv.innerHTML = '<div class="goal-animation">🥅 GOAL! ⚽<br>Score: ' + score + ' Goals</div>';
+    }
+
+    function updateScore() {
+      const scoreDiv = document.getElementById("score");
+      scoreDiv.innerHTML = `🏁 Score: ${score} Goals`;
+    }
+
+    function showFinalScore() {
+      document.getElementById("whistle-sound").play();
+      document.getElementById("quiz").innerHTML = "";
+      document.getElementById("score").innerHTML = `🏁 Final Score: <strong>${score}</strong> Goals! 🥅`;
+
+      const total = quizData.reduce((acc, q) => acc + (q.bonus ? 2 : 1), 0);
+      let comment = "";
+      if (score === total) {
+        comment = "Excellent! Full score!";
+      } else if (score >= total * 0.7) {
+        comment = "Good job! Keep practicing.";
+      } else {
+        comment = "Needs more practice.";
+      }
+
+      document.getElementById("report").innerHTML = `
+        <h2>📋 Report Card</h2>
+        <p><strong>Total Questions:</strong> ${quizData.length}</p>
+        <p><strong>Total Score:</strong> ${score} out of ${total}</p>
+        <p><strong>Feedback:</strong> ${comment}</p>
+      `;
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
